@@ -48,7 +48,7 @@ public abstract class BaseDAO<T> {
             logger.error("执行SQL失败: " + sql, e);
             throw new RuntimeException("执行SQL失败: " + sql, e);
         } finally {
-            DBUtil.closeAll(null, pstmt, null);
+            DBUtil.closeAll(null, pstmt, conn);
         }
         
         return result;
@@ -87,7 +87,7 @@ public abstract class BaseDAO<T> {
             logger.error("执行插入SQL失败: " + sql, e);
             throw new RuntimeException("执行插入SQL失败: " + sql, e);
         } finally {
-            DBUtil.closeAll(rs, pstmt, null);
+            DBUtil.closeAll(rs, pstmt, conn);
         }
         
         return generatedKey;
@@ -137,7 +137,7 @@ public abstract class BaseDAO<T> {
             logger.error("执行查询SQL失败: " + sql, e);
             throw new RuntimeException("执行查询SQL失败: " + sql, e);
         } finally {
-            DBUtil.closeAll(rs, pstmt, null);
+            DBUtil.closeAll(rs, pstmt, conn);
         }
         
         return list;
@@ -175,7 +175,7 @@ public abstract class BaseDAO<T> {
             logger.error("执行查询SQL失败: " + sql, e);
             throw new RuntimeException("执行查询SQL失败: " + sql, e);
         } finally {
-            DBUtil.closeAll(rs, pstmt, null);
+            DBUtil.closeAll(rs, pstmt, conn);
         }
         
         return result;

@@ -4,6 +4,8 @@ import com.canteen.entity.User;
 import com.canteen.service.UserService;
 import com.canteen.util.JsonUtil;
 import com.canteen.util.PageResult;
+import com.canteen.util.PasswordValidator;
+import com.canteen.util.PasswordValidator.PasswordValidationResult;
 import com.canteen.util.Result;
 import org.slf4j.Logger;
 import org.slf4j.LoggerFactory;
@@ -563,6 +565,77 @@ public class UserServlet extends BaseServlet {
             
         } catch (Exception e) {
             logger.error("检查手机号可用性失败", e);
+            writeJson(response, Result.fail(e.getMessage()));
+        }
+    }
+    
+    /**
+     * 检查密码强度
+     */
+    public void checkPasswordStrength(HttpServletRequest request, HttpServletResponse response) {
+        logger.info("检查密码强度请求");
+        
+        try {
+            // 从请求参数获取
+            String password = getStringParam(request, "password", null);
+            String username = getStringParam(request, "username", null);
+            
+            // 尝试从JSON获取
+            if (password == null || password.isEmpty()) {
+                String jsonBody = readJsonBody(request);
+                if (jsonBody != null && !jsonBody.isEmpty()) {
+                    java.util.Map<String, Object> map = JsonUtil.parseObject(jsonBody);
+                    if (map != null) {
+                        password = (String) map.get("password");
+                        username = (String) map.get("username");
+                    }
+                }
+            }
+            
+            if (password == null || password.isEmpty()) {
+                writeJson(response, Result.badRequest("密码不能为空"));
+                return;
+            }
+            
+            // 检查密码强度
+            PasswordValidationResult validation = userService.checkPasswordStrength(password, username);
+            
+            // 构建返回结果
+            java.util.Map<String, Object> result = new java.util.HashMap<>();
+            result.put("valid", validation.isValid());
+            result.put("strength", validation.getStrength().getDescription());
+            result.put("strengthLevel", validation.getStrength().getLevel());
+            result.put("score", validation.getScore());
+            result.put("errors", validation.getErrors());
+            result.put("warnings", validation.getWarnings());
+            result.put("message", validation.getMessage());
+            
+            writeJson(response, Result.success(result));
+            
+        } catch (Exception e) {
+            logger.error("检查密码强度失败", e);
+            writeJson(response, Result.fail(e.getMessage()));
+        }
+    }
+    
+    /**
+     * 获取密码提示信息
+     */
+    public void getPasswordTips(HttpServletRequest request, HttpServletResponse response) {
+        logger.info("获取密码提示信息请求");
+        
+        try {
+            String tips = userService.getPasswordTips();
+            
+            java.util.Map<String, Object> result = new java.util.HashMap<>();
+            result.put("tips", tips);
+            result.put("minLength", PasswordValidator.MIN_LENGTH);
+            result.put("maxLength", PasswordValidator.MAX_LENGTH);
+            
+            writeJson(response, Result.success(result));
+            
+        } catch (Exception e) {
+            logger.error("获取密码提示信息失败", e);
             writeJson(response, Result.fail(e.getMessage()));
         }
     }

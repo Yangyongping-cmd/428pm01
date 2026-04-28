@@ -64,7 +64,7 @@ public class UserDAO extends BaseDAO<User> {
             logger.error("根据ID查询用户失败", e);
             throw new RuntimeException("根据ID查询用户失败", e);
         } finally {
-            DBUtil.closeAll(rs, pstmt, null);
+            DBUtil.closeAll(rs, pstmt, conn);
         }
         
         return null;
@@ -136,7 +136,7 @@ public class UserDAO extends BaseDAO<User> {
             logger.error("分页查询用户列表失败", e);
             throw new RuntimeException("分页查询用户列表失败", e);
         } finally {
-            DBUtil.closeAll(rs, pstmt, null);
+            DBUtil.closeAll(rs, pstmt, conn);
         }
         
         return list;
